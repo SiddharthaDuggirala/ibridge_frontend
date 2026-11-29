@@ -1,5 +1,6 @@
 import type { PersonRef } from "@/types/team";
 import type { IdentityField } from "@/types/candidate";
+import type { RehireInfo } from "@/types/lifecycle";
 
 export interface Proposal {
     id: number;
@@ -21,6 +22,7 @@ export interface Proposal {
     bgv: ProposalBgv | null;
     // The onboarding case, once the Lead has marked the candidate joined (null before that).
     onboarding: ProposalOnboarding | null;
+    rehire: RehireInfo | null;
   }
 
 // A short view of the onboarding case started from a proposal. Dates arrive as "dd/mm/YYYY".

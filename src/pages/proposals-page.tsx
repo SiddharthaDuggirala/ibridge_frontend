@@ -25,6 +25,7 @@ import { useBuHeadFilter } from "@/hooks/use-bu-head-filter";
 import { Button } from "@/components/ui/button";
 import { ROLES } from "@/constants/roles";
 import { getRole } from "@/store/token";
+import { RehireBadge } from "@/components/candidates/rehire-badge";
 
 
 
@@ -127,9 +128,12 @@ export function ProposalPage() {
                         pages.pageRows.map((proposal) => (
                             <TableRow key={proposal.id}>
                             <TableCell className="px-4">
-                              <Link to={`/candidates/${proposal.candidate.id}`} className="font-medium hover:underline">
-                                {proposal.candidate.name ?? "Unnamed"}
-                              </Link>
+                            <div className="flex items-center gap-2">
+                                <Link to={`/candidates/${proposal.candidate.id}`} className="font-medium hover:underline">
+                                  {proposal.candidate.name ?? "Unnamed"}
+                                </Link>
+                                <RehireBadge rehire={proposal.rehire} />
+                              </div>
                               <p className="text-xs text-muted-foreground">
                                 {[proposal.candidate.primary_skill, proposal.candidate.location].filter(Boolean).join(" · ")}
                               </p>

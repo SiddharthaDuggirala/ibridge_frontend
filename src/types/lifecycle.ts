@@ -32,6 +32,7 @@ export interface LifecycleClient {
   is_open: boolean;
   events: LifecycleEvent[];
   bench: BenchPeriod | null;
+  rehire: RehireInfo | null;
 }
 
 // One candidate's whole story, oldest client first.
@@ -39,4 +40,14 @@ export interface Lifecycle {
   added_on: string | null;
   current: CurrentStatus;
   clients: LifecycleClient[];
+
+}
+
+// Set when a proposal came after the person had left the company; null for a first-time proposal.
+export interface RehireInfo {
+  times: number; // how often they left before this proposal
+  label: string; // ready to show, e.g. "Rehire · 2nd time"
+  client: string; // where they last worked
+  left_on: string; // "dd/mm/YYYY", their last working day there
+  how: string; // e.g. "Resigned from company"
 }

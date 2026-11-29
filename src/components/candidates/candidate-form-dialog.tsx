@@ -23,10 +23,13 @@ import {
   } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CANDIDATE_SOURCES, CANDIDATE_STATUSES } from "@/constants/candidates";
-import { useCreateCandidateMutation, useEditCandidateMutation } from "@/store/candidates-api";
-import type { Candidate, CreateCandidateRequest } from "@/types/candidate";
+import {useNavigate} from "react-router";
+import { useCreateCandidateMutation, useEditCandidateMutation, 
+useFindCandidateMutation, useTakeOverCandidateMutation } from "@/store/candidates-api";
+import type { Candidate, CreateCandidateRequest,ReturningPerson } from "@/types/candidate";
 import { toIsoDate } from "@/utils/dates";
 import { toSkillList } from "@/utils/skills";
+import { ReturningPersonPanel } from "@/components/candidates/returning-person-panel";
 
 const EMPTY_FORM = {
     name: "",
@@ -86,15 +89,63 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   const [createCandidate, createState] = useCreateCandidateMutation();
   const [editCandidate, editState] = useEditCandidateMutation();
 
+  const navigate = useNavigate();
+  const [findCandidate, findState] = useFindCandidateMutation();
+  const [takeOverCandidate, takeOverState] = useTakeOverCandidateMutation();
+  // Who the PAN/Aadhaar typed already belongs to (null: nobody, or not checked yet).
+
+  const [match, setMatch] = useState<ReturningPerson | null>(null);
   const isLoading = createState.isLoading || editState.isLoading;
-  const error = candidate ? editState.error : createState.error;
+  const error = candidate
+    ? editState.error
+    : (findState.error ?? takeOverState.error ?? createState.error);
 
   function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen && candidate) {
-      setForm(toForm(candidate));
+      if (nextOpen && candidate) {
+        setForm(toForm(candidate));
+      }
+      if (nextOpen) {
+        setMatch(null); // a fresh look every time the dialog opens
+        findState.reset();
+        takeOverState.reset();
+      }
+      setOpen(nextOpen);
     }
-    setOpen(nextOpen);
+
+  // The PAN/Aadhaar as typed, or undefined when empty (the backend then ignores it).
+  function identityBody() {
+    return { pan: form.pan.trim() || undefined, aadhaar: form.aadhaar.trim() || undefined };
   }
+
+  // New candidate only: when the recruiter leaves the PAN or Aadhaar field, ask Django who this is.
+  async function checkIdentity() {
+    const body = identityBody();
+    if (!body.pan && !body.aadhaar) {
+      setMatch(null);
+      findState.reset(); // clears an old "PAN must be..." message too
+      return;
+    }
+    try {
+      const result = await findCandidate(body).unwrap();
+      setMatch(result.match);
+    } catch {
+      setMatch(null); // a typing problem: the message shows from `error`
+    }
+  }
+
+  // The recruiter takes the person over: their old record, with all its history, becomes theirs.
+  async function handleTakeOver() {
+    try {
+      const taken = await takeOverCandidate(identityBody()).unwrap();
+      setOpen(false);
+      setForm(EMPTY_FORM);
+      setMatch(null);
+      navigate(`/candidates/${taken.id}`);
+    } catch {
+      // The reason shows from `error` (e.g. someone else took them over a moment ago).
+    }
+  }
+
   function update(field: keyof CandidateForm, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
@@ -155,6 +206,38 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
             </DialogHeader>
     
             <form onSubmit={handleSubmit} className="space-y-4">
+              {candidate ? null : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="PAN" id="pan" hint="Optional now. Needed before the offer. We check if this person is already here.">
+                    <Input
+                      id="pan"
+                      placeholder="ABCDE1234F"
+                      maxLength={10}
+                      autoComplete="off"
+                      className="uppercase"
+                      value={form.pan}
+                      onChange={(e) => update("pan", e.target.value.toUpperCase())}
+                      onBlur={checkIdentity}
+                    />
+                  </Field>
+                  <Field label="Aadhaar" id="aadhaar" hint="Only the last 4 digits are kept.">
+                    <Input
+                      id="aadhaar"
+                      placeholder="1234 5678 9012"
+                      inputMode="numeric"
+                      maxLength={14}
+                      autoComplete="off"
+                      value={form.aadhaar}
+                      onChange={(e) => update("aadhaar", e.target.value)}
+                      onBlur={checkIdentity}
+                    />
+                  </Field>
+                </div>
+              )}
+              {match ? (
+                <ReturningPersonPanel person={match} onTakeOver={handleTakeOver} isTakingOver={takeOverState.isLoading} />
+              ) : null}
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name" id="name">
                   <Input id="name" value={form.name} onChange={(e) => update("name", e.target.value)} required />
@@ -228,32 +311,6 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                   </Select>
                 </Field>
               </div>
-              {candidate ? null : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="PAN" id="pan" hint="Optional now. Needed before the offer.">
-                    <Input
-                      id="pan"
-                      placeholder="ABCDE1234F"
-                      maxLength={10}
-                      autoComplete="off"
-                      className="uppercase"
-                      value={form.pan}
-                      onChange={(e) => update("pan", e.target.value.toUpperCase())}
-                    />
-                  </Field>
-                  <Field label="Aadhaar" id="aadhaar" hint="Only the last 4 digits are kept.">
-                    <Input
-                      id="aadhaar"
-                      placeholder="1234 5678 9012"
-                      inputMode="numeric"
-                      maxLength={14}
-                      autoComplete="off"
-                      value={form.aadhaar}
-                      onChange={(e) => update("aadhaar", e.target.value)}
-                    />
-                  </Field>
-                </div>
-              )}
     
               <Field label="Recruiter notes" id="recruiter_notes">
                 <Textarea id="recruiter_notes" value={form.recruiter_notes} onChange={(e) => update("recruiter_notes", e.target.value)} />
@@ -265,7 +322,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading || match !== null}>
                   {isLoading ? "Saving…" : candidate ? "Save changes" : "Save candidate"}
                 </Button>
               </DialogFooter>

@@ -23,6 +23,7 @@ import { TablePagination } from "@/components/table-pagination";
 import { usePagination } from "@/hooks/use-pagination";
 import { AttentionCard } from "@/components/attention-card";
 import { ROLES } from "@/constants/roles";
+import {getRole} from "@/store/token";
 
 
 
@@ -59,15 +60,17 @@ export function CandidatesPage() {
     return text.includes(term);
   });
   const pages = usePagination(shown, `${term}|${show}`);
+  const role = getRole();
+  const canAdd = role === ROLES.RECRUITER || role === ROLES.SYSADMIN;
 
   return (
     <>
       <PageHeader
         title="Candidates"
         description="The reusable talent database behind every requirement."
-        actions={<CandidateFormDialog />}
+        actions={canAdd ? <CandidateFormDialog />: null}
       />
-      <AttentionCard roles={[ROLES.RECRUITER, ROLES.LEAD]} />
+      <AttentionCard roles={[ROLES.RECRUITER, ROLES.LEAD]} /> 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label="Candidates"

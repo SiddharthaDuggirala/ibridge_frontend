@@ -12,6 +12,7 @@ import {ROLES} from "@/constants/roles";
 import { getRole } from "@/store/token";
 import { ExitPanel } from "@/components/onboarding/exit-panel";
 import { RecordExitDialog } from "@/components/onboarding/record-exit-dialog";
+import { RehireBadge } from "@/components/candidates/rehire-badge";
 
 const ACTION_LABELS: Record<string, string> = {
     proposed: "Proposed to the client",
@@ -59,7 +60,10 @@ export function ProposalJourney({ proposal }: { proposal: CandidateProposal }) {
 
     return (
       <div className="space-y-3">
-        <p className="text-sm font-medium">{proposal.client}</p>
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-medium">{proposal.client}</p>
+          <RehireBadge rehire={proposal.rehire} />
+        </div>
 
         <ProposalProgress stage={proposal.stage} label={proposal.client} history={history} />
         

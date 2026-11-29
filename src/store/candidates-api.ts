@@ -1,7 +1,7 @@
 import { CREATECANDIDATE,GETCANDIDATES,DELETECANDIDATES,EDITCANDIDATE,UNBLOCKPROPOSALS,
-  SETCANDIDATEIDENTITY } from "@/constants";
+  SETCANDIDATEIDENTITY,FINDCANDIDATE,TAKEOVERCANDIDATE } from "@/constants";
 import type { Candidate,CreateCandidateRequest,EditCandidateRequest,
-  SetIdentityRequest } from "@/types/candidate";
+  SetIdentityRequest,FindCandidateRequest,FindCandidateResponse } from "@/types/candidate";
 import { baseApi } from "./base-api";
 
 export const candidatesApi = baseApi.injectEndpoints({
@@ -37,6 +37,14 @@ export const candidatesApi = baseApi.injectEndpoints({
       query: (body) => ({ url: SETCANDIDATEIDENTITY, method: "POST", body }),
       invalidatesTags: ["Candidate", "Proposal"],
     }),
+    findCandidate: build.mutation<FindCandidateResponse, FindCandidateRequest>({
+      query: (body) => ({ url: FINDCANDIDATE, method: "POST", body }),
+    }),
+    // A recruiter takes over a person who left the company; the record (and its history) becomes theirs.
+    takeOverCandidate: build.mutation<Candidate, FindCandidateRequest>({
+      query: (body) => ({ url: TAKEOVERCANDIDATE, method: "POST", body }),
+      invalidatesTags: ["Candidate"], // their lists now include this person
+    }),
   }),
 });
 
@@ -47,4 +55,6 @@ export const {
   useEditCandidateMutation, 
   useGetCandidateQuery,
   useUnblockProposalsMutation,
-  useSetCandidateIdentityMutation } = candidatesApi;
+  useSetCandidateIdentityMutation,
+  useFindCandidateMutation,
+  useTakeOverCandidateMutation } = candidatesApi;

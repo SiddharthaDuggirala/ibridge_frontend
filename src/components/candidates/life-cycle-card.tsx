@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useGetLifecycleQuery } from "@/store/lifecycle-api";
 import type { BenchPeriod, LifecycleClient, LifecycleEvent } from "@/types/lifecycle";
 import { parseDjangoDateTime } from "@/utils/dates";
+import { RehireBadge } from "@/components/candidates/rehire-badge";
 
 // "01/10/2026" -> "1 Oct 2026"
 function readableDate(value: string): string {
@@ -64,7 +65,8 @@ function ClientStory({ client, startOpen }: { client: LifecycleClient; startOpen
       <div className="space-y-3">
         <details open={startOpen} className="rounded-md border border-border p-3">
           <summary className="cursor-pointer text-sm">
-            <span className="font-medium">{client.client}</span>
+            <span className="font-medium">{client.client}</span>{" "}
+            <RehireBadge rehire={client.rehire} />
             <span className="text-muted-foreground">
               {" "}
               · {client.is_open ? "Running" : "Ended"}

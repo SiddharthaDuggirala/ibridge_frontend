@@ -19,14 +19,14 @@ import { useBuHeadFilter } from "@/hooks/use-bu-head-filter";
 import { TablePagination } from "@/components/table-pagination";
 import { usePagination } from "@/hooks/use-pagination";
 import { useGetOnboardingsQuery } from "@/store/onboarding-api";
-import { ExitProgress } from "@/components/onboarding/exit-progress";
+
 
 const COLUMN_COUNT = 7;
 
 // Everyone who has joined, and where they are in onboarding. Django decides who sees which joiners.
 export function OnboardingPage() {
   const { data, error, isLoading, isFetching, refetch } = useGetOnboardingsQuery();
-  const onboardings = data ?? [];
+  const onboardings = (data ?? []).filter((onboarding) => onboarding.exit === null);
   const { buHeads, buHeadFilter, setBuHeadFilter, shown } = useBuHeadFilter(onboardings);
   const pages = usePagination(shown, buHeadFilter);
 
@@ -77,7 +77,7 @@ export function OnboardingPage() {
             ) : error ? (
               <MessageRow text={error.message ?? "Could not load onboarding."} isError />
             ) : shown.length === 0 ? (
-              <MessageRow text={onboardings.length === 0 ? "No one has joined yet." : "No joiners for this BU Head."} />
+              <MessageRow text={onboardings.length === 0 ? "No one is onboarding right now." : "No joiners for this BU Head."} />
             ) : (
               pages.pageRows.map((onboarding) => (
                 <TableRow key={onboarding.id}>
@@ -94,11 +94,7 @@ export function OnboardingPage() {
                   <TableCell>{onboarding.bu_head?.name ?? "—"}</TableCell>
                   <TableCell>{onboarding.joining_date ?? "—"}</TableCell>
                   <TableCell>
-                  {onboarding.exit ? (
-                      <ExitProgress exit={onboarding.exit} size="compact" />
-                    ) : (
-                      <OnboardingProgress onboarding={onboarding} size="compact" />
-                    )}
+                    <OnboardingProgress onboarding={onboarding} size="compact" />
                   </TableCell>
                   <TableCell>
                     {onboarding.allowed_actions.includes("hr_induction_done") ? (

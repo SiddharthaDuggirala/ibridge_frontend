@@ -1,4 +1,4 @@
-import type { CurrentStatus } from "@/types/lifecycle";
+import type { CurrentStatus, RehireInfo } from "@/types/lifecycle";
 
 export interface CreateCandidateRequest {
   name: string;
@@ -78,9 +78,31 @@ export interface CandidateProposal {
   client: string,
   stage: string,
   is_open: boolean,
-
+  rehire: RehireInfo | null,
 }
 
 export type IdentityField = "PAN" | "Aadhaar";
 
 export type EditCandidateRequest = Omit<CreateCandidateRequest, "pan" | "aadhaar"> & {candidate_id: number};
+
+
+// Look a person up by PAN and/or Aadhaar (at least one). Also the body of a take-over.
+export interface FindCandidateRequest {
+  pan?: string;
+  aadhaar?: string;
+}
+
+// Who the typed PAN/Aadhaar already belongs to, as a recruiter may see it.
+export interface ReturningPerson {
+  candidate_id: number | null; // only when this user may already open the record (theirs, or the sysadmin)
+  name: string | null;
+  owner: string; // the recruiter who has them now
+  status: string; // e.g. "Resigned from company", "Working at TCS"
+  since: string | null; // "dd/mm/YYYY"; for someone who left, their last working day
+  can_take_over: boolean;
+  reason: string | null; // why not, in words; null when can_take_over
+}
+
+export interface FindCandidateResponse {
+  match: ReturningPerson | null; // null: nobody has this PAN/Aadhaar, go ahead and add them
+}
