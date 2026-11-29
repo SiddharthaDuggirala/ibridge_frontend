@@ -40,6 +40,7 @@ export interface Lifecycle {
   added_on: string | null;
   current: CurrentStatus;
   clients: LifecycleClient[];
+  candidate_events: LifecycleEvent[];
 
 }
 

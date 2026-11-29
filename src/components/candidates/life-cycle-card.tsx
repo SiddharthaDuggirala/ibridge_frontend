@@ -51,6 +51,19 @@ export function LifeCycleCard({ candidateId }: { candidateId: number }) {
                   />
                 ))
               )}
+              {lifecycle.candidate_events.length > 0? (
+                <div className="space-y-2 rounded-md border border-border p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Record
+                  </p>
+                    <ol className="space-y-3 border-l border-border pl-4">
+                      {lifecycle.candidate_events.map((event) => (
+                        <EventRow key={event.key} event={event} />)
+                      )}
+                    </ol>
+                  
+                </div>
+              ): null}
             </>
           ) : null}
         </CardContent>
