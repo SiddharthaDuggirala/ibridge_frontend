@@ -20,6 +20,10 @@ export const GETLIFECYCLE = "api/recruitment/getlifecycle/";
 export const SETCANDIDATEIDENTITY = "api/recruitment/setcandidateidentity/";
 export const FINDCANDIDATE = "api/recruitment/findcandidate/";
 export const TAKEOVERCANDIDATE = "api/recruitment/takeovercandidate/";
+export const CVUPLOADURL = "api/recruitment/cvuploadurl/";
+export const CONFIRMCV = "api/recruitment/confirmcv/";
+export const GETCANDIDATEDOCUMENTS = "api/recruitment/getcandidatedocuments/";
+export const CVDOWNLOADURL = "api/recruitment/cvdownloadurl/";
 
 
 // Clients

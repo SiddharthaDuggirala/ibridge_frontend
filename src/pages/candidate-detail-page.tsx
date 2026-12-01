@@ -17,6 +17,7 @@ import { ProposalJourney } from "@/components/proposals/proposal-journey";
 import { LifeCycleCard } from "@/components/candidates/life-cycle-card";
 import { ProposalBlockCard } from "@/components/candidates/proposal-block-card";
 import { IdentityCard } from "@/components/candidates/identity-card";
+import { CvCard } from "@/components/candidates/cv-card";
 
 
 export function CandidateDetailPage() {
@@ -159,26 +160,20 @@ export function CandidateDetailPage() {
             </CardContent>
           </Card>
     
-          <Card>
-            <CardHeader>
-              <CardTitle>Recruiter notes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="whitespace-pre-line text-sm">
-                {candidate.recruiter_notes ?? "No notes yet."}
-              </p>
-              {candidate.cv_url ? (
-                <a
-                  href={candidate.cv_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-block text-sm text-primary underline"
-                >
-                  Open CV
-                </a>
-              ) : null}
-            </CardContent>
-          </Card>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Recruiter notes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-line text-sm">
+                  {candidate.recruiter_notes ?? "No notes yet."}
+                </p>
+              </CardContent>
+            </Card>
+            <CvCard candidateId={candidate.id} />
+          </div>
+          
         </>
       );
 }
