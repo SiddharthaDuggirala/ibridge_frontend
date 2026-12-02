@@ -96,13 +96,19 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   // Who the PAN/Aadhaar typed already belongs to (null: nobody, or not checked yet).
 
   const [match, setMatch] = useState<ReturningPerson | null>(null);
-  // New candidate only: the CV goes up right after the candidate is saved (it needs their id).
+  // The CV chosen in the form. It goes up right after the save: a new candidate needs their id first.
   const [cvFile, setCvFile] = useState<File | null>(null);
   const { uploadCv, progress, isUploading, error: cvError } = useUploadCv();
   // The id of a candidate who was saved but whose CV failed: the dialog then says so instead of the form.
   const [savedWithoutCv, setSavedWithoutCv] = useState<number | null>(null);
   const cvProblem = cvFile ? cvFileProblem(cvFile) : null;
   const isLoading = createState.isLoading || editState.isLoading || isUploading;
+  // Under the CV field: what is there now, and what choosing a file does.
+  const cvHint = candidate?.cv
+    ? `Current CV: ${candidate.cv.file_name}. Choose a file only to replace it; the old one stays on the candidate page.`
+    : candidate
+      ? "Optional. PDF or Word, up to 5 MB."
+      : "Optional. PDF or Word, up to 5 MB. You can also add it later from the candidate page.";
 
   const error = candidate
     ? editState.error
@@ -181,15 +187,18 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
       };
   
       try {
+        let candidateId: number; // the one just saved: the CV goes to them
         if (candidate) {
           await editCandidate({ candidate_id: candidate.id, ...payload }).unwrap();
+          candidateId = candidate.id;
         } else {
           const created = await createCandidate({ ...payload, pan: pan.trim() || undefined, aadhaar: aadhaar.trim() || undefined }).unwrap();
           setForm(EMPTY_FORM); // clear only after a create
-          if (cvFile && !(await uploadCv(created.id, cvFile))) {
-            setSavedWithoutCv(created.id); // stay open and say so; saving again would make a second candidate
-            return;
-          }
+          candidateId = created.id;
+        }
+        if (cvFile && !(await uploadCv(candidateId, cvFile))) {
+          setSavedWithoutCv(candidateId); // stay open and say so; saving again would make a second candidate
+          return;
         }
         setOpen(false);
       } catch {
@@ -222,7 +231,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
             {savedWithoutCv !== null ? (
               <div className="space-y-4">
                 <p className="text-sm">
-                  The candidate is saved, but the CV did not upload: <span className="text-destructive">{cvError}</span>
+                {candidate ? "Your changes are saved" : "The candidate is saved"}, but the CV did not upload: <span className="text-destructive">{cvError}</span>
                 </p>
                 <p className="text-sm text-muted-foreground">You can upload it from their page.</p>
                 <DialogFooter>
@@ -352,12 +361,10 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               <Field label="Recruiter notes" id="recruiter_notes">
                 <Textarea id="recruiter_notes" value={form.recruiter_notes} onChange={(e) => update("recruiter_notes", e.target.value)} />
               </Field>
-              {candidate ? null : (
-                <Field label="CV" id="cv" hint="Optional. PDF or Word, up to 5 MB. You can also add it later from the candidate page.">
-                  <Input id="cv" type="file" accept={CV_ACCEPT} onChange={(e) => setCvFile(e.target.files?.[0] ?? null)} />
-                  {cvProblem ? <p className="text-sm text-destructive">{cvProblem}</p> : null}
-                </Field>
-              )}
+              <Field label="CV" id="cv" hint={cvHint}>
+                <Input id="cv" type="file" accept={CV_ACCEPT} onChange={(e) => setCvFile(e.target.files?.[0] ?? null)} />
+                {cvProblem ? <p className="text-sm text-destructive">{cvProblem}</p> : null}
+              </Field>
     
               {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
     

@@ -26,7 +26,7 @@ export const documentsApi = baseApi.injectEndpoints({
           }),
         confirmCv: build.mutation<CandidateDocument, ConfirmCvRequest>({
             query: (body) => ({ url: CONFIRMCV, method: "POST", body }),
-            invalidatesTags: ["Document"], // the CV list refreshes
+            invalidatesTags: ["Document","Candidate"], // the CV list refreshes
           }),
         cvDownloadUrl: build.mutation<{ url: string }, { document_id: number }>({
             query: (body) => ({ url: CVDOWNLOADURL, method: "POST", body }),
