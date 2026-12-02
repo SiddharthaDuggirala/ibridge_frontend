@@ -1,4 +1,4 @@
-import {CONFIRMCV,CVDOWNLOADURL,CVUPLOADURL,GETCANDIDATEDOCUMENTS} from "@/constants";
+import {CONFIRMCV,CVDOWNLOADURL,CVUPLOADURL,GETCANDIDATEDOCUMENTS,DELETECV} from "@/constants";
 import type {
     CandidateDocument,
     CandidateDocuments,
@@ -31,6 +31,10 @@ export const documentsApi = baseApi.injectEndpoints({
         cvDownloadUrl: build.mutation<{ url: string }, { document_id: number }>({
             query: (body) => ({ url: CVDOWNLOADURL, method: "POST", body }),
           }),
+        deleteCv: build.mutation<void, { document_id: number }>({
+            query: (body) => ({ url: DELETECV, method: "POST", body }),
+            invalidatesTags: ["Document","Candidate"], // the CV list refreshes
+          }),
     }),
 });
 
@@ -39,4 +43,5 @@ export const {
     useCvUploadUrlMutation,
     useConfirmCvMutation,
     useCvDownloadUrlMutation,
+    useDeleteCvMutation,
   } = documentsApi;

@@ -24,6 +24,7 @@ export const CVUPLOADURL = "api/recruitment/cvuploadurl/";
 export const CONFIRMCV = "api/recruitment/confirmcv/";
 export const GETCANDIDATEDOCUMENTS = "api/recruitment/getcandidatedocuments/";
 export const CVDOWNLOADURL = "api/recruitment/cvdownloadurl/";
+export const DELETECV = "api/recruitment/deletecv/";
 
 
 // Clients

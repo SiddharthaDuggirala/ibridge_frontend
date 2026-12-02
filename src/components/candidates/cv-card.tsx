@@ -3,6 +3,7 @@ import { useRef, type ChangeEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DeleteCvButton } from "@/components/candidates/delete-cv-button";
 import { Progress } from "@/components/ui/progress";
 import { useUploadCv } from "@/hooks/use-upload-cv";
 import { useOpenCv } from "@/hooks/use-open-cv";
@@ -25,6 +26,8 @@ export function CvCard({ candidateId }: { candidateId: number }) {
         }
       }
       const [current, ...earlier] = data?.documents ?? [];
+      // Whoever may upload may also delete (the same rule in Django).
+      const canDelete = data?.can_upload ?? false;
 
 
     return (
@@ -63,13 +66,13 @@ export function CvCard({ candidateId }: { candidateId: number }) {
                 No CV yet.{data.can_upload ? " PDF or Word, up to 5 MB." : ""}
               </p>
             ) : null}
-            {current ? <CvRow doc={current} /> : null}
+            {current ? <CvRow doc={current} canDelete={canDelete} /> : null}
     
             {earlier.length > 0 ? (
               <div className="space-y-2 border-t border-border pt-3">
                 <p className="text-xs font-medium text-muted-foreground">Earlier CVs</p>
                 {earlier.map((doc) => (
-                  <CvRow key={doc.id} doc={doc} />
+                  <CvRow key={doc.id} doc={doc} canDelete={canDelete} />
                 ))}
               </div>
             ) : null}
@@ -78,7 +81,7 @@ export function CvCard({ candidateId }: { candidateId: number }) {
       );
     }
 
-function CvRow({ doc }: { doc: CandidateDocument }) {
+function CvRow({ doc, canDelete }: { doc: CandidateDocument; canDelete: boolean }) {
   const { openCv, isOpening, error } = useOpenCv();
     
       
@@ -96,9 +99,12 @@ function CvRow({ doc }: { doc: CandidateDocument }) {
             {error ? <p className="text-xs text-destructive">{error.message}</p> : null}
             </div>
         </div>
-        <Button size="sm" variant="ghost" disabled={isOpening} onClick={() => openCv(doc.id)} >
-            <ExternalLink className="size-4" /> Open
-        </Button>
+        <div className="flex shrink-0 items-center">
+            <Button size="sm" variant="ghost" disabled={isOpening} onClick={() => openCv(doc.id)}>
+                <ExternalLink className="size-4" /> Open
+            </Button>
+            {canDelete ? <DeleteCvButton doc={doc} /> : null}
+        </div>
         </div>
     );
 }
