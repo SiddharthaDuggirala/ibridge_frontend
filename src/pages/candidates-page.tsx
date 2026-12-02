@@ -62,6 +62,9 @@ export function CandidatesPage() {
   const pages = usePagination(shown, `${term}|${show}`);
   const role = getRole();
   const canAdd = role === ROLES.RECRUITER || role === ROLES.SYSADMIN;
+  // The Propose column only when Django lets this user propose someone (Leads, the sysadmin).
+  const showPropose = candidates.some((c) => c.can_propose);
+  const columnCount = showPropose ? 13 : 12;
 
   return (
     <>
@@ -118,18 +121,25 @@ export function CandidatesPage() {
               <TableHead>Current / expected</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Owner</TableHead>
-              <TableHead >Actions</TableHead>
+              <TableHead className="w-12 px-1 text-center">View</TableHead>
+              <TableHead className="w-12 px-1 text-center">CV</TableHead>
+              {showPropose ? <TableHead className="px-1 text-center">Propose</TableHead> : null}
+              <TableHead className="w-12 px-1 text-center">Edit</TableHead>
+              <TableHead className="w-12 px-1 text-center">Delete</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-               <MessageRow text="Loading candidates…" />
+               <MessageRow text="Loading candidates…" colSpan={columnCount} />
             ) : error ? (
-              <MessageRow text={error.message ?? "Could not load candidates."} isError />
+              <MessageRow text={error.message ?? "Could not load candidates."} colSpan={columnCount} isError />
             ) : shown.length === 0 ? (
-              <MessageRow text={candidates.length === 0 ? "No candidates yet." : term ? "No candidates match your search." : "No one to show here."} />
+              <MessageRow
+                text={candidates.length === 0 ? "No candidates yet." : term ? "No candidates match your search." : "No one to show here."}
+                colSpan={columnCount}
+              />
             ) : (
-              pages.pageRows.map((candidate) => <CandidateRow key={candidate.id} candidate={candidate} />)
+              pages.pageRows.map((candidate) => <CandidateRow key={candidate.id} candidate={candidate} showPropose={showPropose} />)
             )}
           </TableBody>
         </Table>
@@ -143,11 +153,11 @@ export function CandidatesPage() {
 }
 
 // One full-width row for loading / error / empty messages.
-function MessageRow({ text, isError = false }: { text: string; isError?: boolean }) {
+function MessageRow({ text, colSpan, isError = false }: { text: string; colSpan: number; isError?: boolean }) {
   return (
     <TableRow>
       <TableCell
-        colSpan={9}
+        colSpan={colSpan}
         className={isError ? "py-12 text-center text-destructive" : "py-12 text-center text-muted-foreground"}
       >
         {text}

@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useUploadCv } from "@/hooks/use-upload-cv";
-import { useCvDownloadUrlMutation, useGetCandidateDocumentsQuery } from "@/store/documents-api";
+import { useOpenCv } from "@/hooks/use-open-cv";
+import { useGetCandidateDocumentsQuery } from "@/store/documents-api";
 import type { CandidateDocument } from "@/types/document";
 
 // The candidate's CVs: the current one (the newest) on top, earlier ones below.
@@ -78,23 +79,8 @@ export function CvCard({ candidateId }: { candidateId: number }) {
     }
 
 function CvRow({ doc }: { doc: CandidateDocument }) {
-    const [getDownloadUrl, { isLoading, error }] = useCvDownloadUrlMutation();
+  const { openCv, isOpening, error } = useOpenCv();
     
-    async function handleOpen() {
-        // Open the tab straight away, during the click: a tab opened after waiting for Django is often blocked.
-        const tab = window.open("", "_blank");
-        try {
-        const { url } = await getDownloadUrl({ document_id: doc.id }).unwrap();
-        if (tab) {
-            tab.opener = null; // the S3 page gets no access back to this app
-            tab.location.href = url; // PDFs open in the tab; Word files download
-        } else {
-            window.location.href = url;
-        }
-        } catch {
-        tab?.close(); // Django's message shows from `error`
-        }
-    }
       
     return (
         <div className="flex items-center justify-between gap-3 text-sm">
@@ -110,7 +96,7 @@ function CvRow({ doc }: { doc: CandidateDocument }) {
             {error ? <p className="text-xs text-destructive">{error.message}</p> : null}
             </div>
         </div>
-        <Button size="sm" variant="ghost" disabled={isLoading} onClick={handleOpen}>
+        <Button size="sm" variant="ghost" disabled={isOpening} onClick={() => openCv(doc.id)} >
             <ExternalLink className="size-4" /> Open
         </Button>
         </div>

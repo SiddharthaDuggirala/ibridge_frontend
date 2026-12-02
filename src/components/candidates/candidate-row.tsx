@@ -12,7 +12,11 @@ import { ProposeDialog } from "@/components/candidates/propose-dialog";
 import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CurrentStatusBadge } from "@/components/candidates/current-status-badge";
+import { CvDownloadButton } from "@/components/candidates/cv-download-button";
 
+
+// One icon per column, so an icon keeps its place when the one before it is missing.
+const ICON_CELL = "w-12 px-1 text-center";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   active: "default",
@@ -21,7 +25,8 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
   blacklisted: "destructive",
 };
 
-export function CandidateRow({ candidate }: { candidate: Candidate }) {
+// showPropose: the table has a Propose column (only when this user may propose someone).
+export function CandidateRow({ candidate, showPropose }: { candidate: Candidate; showPropose: boolean }) {
   const experience = `${candidate.experience_years ?? 0}y ${candidate.experience_months ?? 0}m`;
 
   return (
@@ -74,19 +79,28 @@ export function CandidateRow({ candidate }: { candidate: Candidate }) {
       </TableCell>
       
       <TableCell>{candidate.owner ?? "—"}</TableCell>
-      <TableCell>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" asChild>
-            <Link to={`/candidates/${candidate.id}`} aria-label={`View ${candidate.name ?? "candidate"}`}>
-              <Eye className="size-4" />
-            </Link>
-          </Button>
+      <TableCell className={ICON_CELL}>
+        <Button variant="ghost" size="icon" asChild>
+          <Link to={`/candidates/${candidate.id}`} aria-label={`View ${candidate.name ?? "candidate"}`}>
+            <Eye className="size-4" />
+          </Link>
+        </Button>
+      </TableCell>
+      <TableCell className={ICON_CELL}>
+        {candidate.cv ? <CvDownloadButton cv={candidate.cv} /> : null}
+      </TableCell>
+      {showPropose ? (
+        <TableCell className="px-1 text-center">
           {candidate.can_propose ? <ProposeDialog candidate={candidate} /> : null}
-          {candidate.can_edit ? <CandidateFormDialog candidate={candidate} /> : null}
-          {candidate.can_delete ? (
-            <DeleteCandidateButton id={candidate.id} name={candidate.name ?? "this candidate"} />
-          ) : null}
-        </div>
+        </TableCell>
+      ) : null}
+      <TableCell className={ICON_CELL}>
+        {candidate.can_edit ? <CandidateFormDialog candidate={candidate} /> : null}
+      </TableCell>
+      <TableCell className={ICON_CELL}>
+        {candidate.can_delete ? (
+          <DeleteCandidateButton id={candidate.id} name={candidate.name ?? "this candidate"} />
+        ) : null}
       </TableCell>
     </TableRow>
   );

@@ -61,6 +61,7 @@ export interface Candidate {
   last_contacted_on: string | null;
   availability: string | null;
   cv_url: string | null;
+  cv: { id: number; file_name: string } | null;
   recruiter_notes: string | null;
   can_edit:boolean;
   can_delete:boolean;
