@@ -3,6 +3,21 @@ import { useState } from "react";
 import { useConfirmCvMutation, useCvUploadUrlMutation } from "@/store/documents-api";
 import { uploadToS3 } from "@/utils/upload-to-s3";
 
+export const CV_ACCEPT = ".pdf,.doc,.docx";
+const MAX_CV_BYTES = 5 * 1024 * 1024; // 5 MB
+
+// The same rules Django checks, so the New candidate form can stop before the candidate is saved.
+// null when the file is fine.
+
+export function cvFileProblem(file: File):string | null {
+
+  const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+  if(!CV_ACCEPT.split(",").includes(extension)) return "The file must be a PDF or a word file (.pdf, .doc, .docx)";
+  if (file.size === 0) return "The file is empty";
+  if (file.size > MAX_CV_BYTES) return "The CV must be 5 MB or smaller"; 
+  return null; 
+}
+
 // The three steps of a CV upload in one call, for the candidate page and the New candidate form:
 // ask Django for a presigned form, send the file to S3, tell Django it arrived.
 // progress: 0-100 while the file goes to S3, null when nothing is uploading.

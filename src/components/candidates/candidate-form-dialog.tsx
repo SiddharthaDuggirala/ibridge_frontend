@@ -30,6 +30,7 @@ import type { Candidate, CreateCandidateRequest,ReturningPerson } from "@/types/
 import { toIsoDate } from "@/utils/dates";
 import { toSkillList } from "@/utils/skills";
 import { ReturningPersonPanel } from "@/components/candidates/returning-person-panel";
+import {CV_ACCEPT,cvFileProblem,useUploadCv} from "@/hooks/use-upload-cv";
 
 const EMPTY_FORM = {
     name: "",
@@ -95,7 +96,14 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   // Who the PAN/Aadhaar typed already belongs to (null: nobody, or not checked yet).
 
   const [match, setMatch] = useState<ReturningPerson | null>(null);
-  const isLoading = createState.isLoading || editState.isLoading;
+  // New candidate only: the CV goes up right after the candidate is saved (it needs their id).
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const { uploadCv, progress, isUploading, error: cvError } = useUploadCv();
+  // The id of a candidate who was saved but whose CV failed: the dialog then says so instead of the form.
+  const [savedWithoutCv, setSavedWithoutCv] = useState<number | null>(null);
+  const cvProblem = cvFile ? cvFileProblem(cvFile) : null;
+  const isLoading = createState.isLoading || editState.isLoading || isUploading;
+
   const error = candidate
     ? editState.error
     : (findState.error ?? takeOverState.error ?? createState.error);
@@ -106,6 +114,8 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
       }
       if (nextOpen) {
         setMatch(null); // a fresh look every time the dialog opens
+        setCvFile(null);
+        setSavedWithoutCv(null);
         findState.reset();
         takeOverState.reset();
       }
@@ -174,8 +184,12 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
         if (candidate) {
           await editCandidate({ candidate_id: candidate.id, ...payload }).unwrap();
         } else {
-          await createCandidate({ ...payload, pan: pan.trim() || undefined, aadhaar: aadhaar.trim() || undefined }).unwrap();
+          const created = await createCandidate({ ...payload, pan: pan.trim() || undefined, aadhaar: aadhaar.trim() || undefined }).unwrap();
           setForm(EMPTY_FORM); // clear only after a create
+          if (cvFile && !(await uploadCv(created.id, cvFile))) {
+            setSavedWithoutCv(created.id); // stay open and say so; saving again would make a second candidate
+            return;
+          }
         }
         setOpen(false);
       } catch {
@@ -204,6 +218,29 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 Candidates stay in the database and can be matched to many requirements.
               </DialogDescription>
             </DialogHeader>
+
+            {savedWithoutCv !== null ? (
+              <div className="space-y-4">
+                <p className="text-sm">
+                  The candidate is saved, but the CV did not upload: <span className="text-destructive">{cvError}</span>
+                </p>
+                <p className="text-sm text-muted-foreground">You can upload it from their page.</p>
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                    Close
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      navigate(`/candidates/${savedWithoutCv}`);
+                    }}
+                  >
+                    Open candidate
+                  </Button>
+                </DialogFooter>
+              </div>
+            ) : (
     
             <form onSubmit={handleSubmit} className="space-y-4">
               {candidate ? null : (
@@ -315,6 +352,12 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               <Field label="Recruiter notes" id="recruiter_notes">
                 <Textarea id="recruiter_notes" value={form.recruiter_notes} onChange={(e) => update("recruiter_notes", e.target.value)} />
               </Field>
+              {candidate ? null : (
+                <Field label="CV" id="cv" hint="Optional. PDF or Word, up to 5 MB. You can also add it later from the candidate page.">
+                  <Input id="cv" type="file" accept={CV_ACCEPT} onChange={(e) => setCvFile(e.target.files?.[0] ?? null)} />
+                  {cvProblem ? <p className="text-sm text-destructive">{cvProblem}</p> : null}
+                </Field>
+              )}
     
               {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
     
@@ -322,11 +365,12 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isLoading || match !== null}>
-                  {isLoading ? "Saving…" : candidate ? "Save changes" : "Save candidate"}
+                <Button type="submit" disabled={isLoading || match !== null || cvProblem !== null}>
+                  {isUploading ? `Uploading CV… ${progress}%` : isLoading ? "Saving…" : candidate ? "Save changes" : "Save candidate"}
                 </Button>
               </DialogFooter>
             </form>
+            )}
           </DialogContent>
         </Dialog>
       );
