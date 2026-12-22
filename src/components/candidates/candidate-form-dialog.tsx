@@ -112,6 +112,11 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
     const file = files[kind];
     return file ? fileProblem(kind, file) : null;
   };
+  // Added later than the rest: mandatory, except for an existing candidate who never had one.
+  const needsAlternatePhone = !candidate || candidate.alternate_phone !== null;
+  const needsOverall = !candidate || candidate.overall_experience !== null;
+  const needsRelevant = !candidate || candidate.relevant_experience !== null;
+  const needsVendorName = candidate?.source !== "vendor" || candidate.vendor_name !== null;
   const hasFileProblem = kinds.some((kind) => problemWith(kind) !== null);
   const isLoading = createState.isLoading || editState.isLoading || isUploading;
   // Under a file field: what is there now, and what choosing a file does.
@@ -242,7 +247,8 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
             <DialogHeader>
               <DialogTitle>{candidate ? `Edit ${candidate.name ?? "candidate"}` : "New candidate"}</DialogTitle>
               <DialogDescription>
-                Candidates stay in the database and can be matched to many requirements.
+                Candidates stay in the database and can be matched to many requirements. Fields marked <RequiredMark /> are
+                mandatory.
               </DialogDescription>
             </DialogHeader>
 
@@ -304,27 +310,27 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               ) : null}
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name (as per Aadhaar)" id="name">
+                <Field label="Full name (as per Aadhaar)" id="name" required>
                   <Input id="name" value={form.name} onChange={(e) => update("name", e.target.value)} required />
                 </Field>
-                <Field label="Email" id="email">
+                <Field label="Email" id="email" required>
                   <Input id="email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} required />
                 </Field>
-                <Field label="Phone" id="phone">
+                <Field label="Phone" id="phone" required>
                   <Input id="phone" value={form.phone} onChange={(e) => update("phone", e.target.value)} required />
                 </Field>
-                <Field label="Alternate phone" id="alternate_phone">
+                <Field label="Alternate phone" id="alternate_phone" required={needsAlternatePhone}>
                   <Input id="alternate_phone" maxLength={64} value={form.alternate_phone} 
                   onChange={(e) => update("alternate_phone", e.target.value)} 
-                  required={!candidate || candidate.alternate_phone !== null}/>
+                  required={needsAlternatePhone}/>
                 </Field>
-                <Field label="Location" id="location">
+                <Field label="Location" id="location" required>
                   <Input id="location" value={form.location} onChange={(e) => update("location", e.target.value)} required />
                 </Field>
-                <Field label="Primary skill" id="primary_skill">
+                <Field label="Primary skill" id="primary_skill" required>
                   <Input id="primary_skill" value={form.primary_skill} onChange={(e) => update("primary_skill", e.target.value)} required />
                 </Field>
-                <Field label="Overall experience (years)" id="overall_experience" hint="In half years, e.g. 5 or 5.5.">
+                <Field label="Overall experience (years)" id="overall_experience" required={needsOverall} hint="In half years, e.g. 5 or 5.5.">
                   <Input
                     id="overall_experience"
                     type="number"
@@ -333,10 +339,10 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                     step="0.5"
                     value={form.overall_experience}
                     onChange={(e) => update("overall_experience", e.target.value)}
-                    required={!candidate || candidate.overall_experience !== null}
+                    required={needsOverall}
                   />
                 </Field>
-                <Field label="Relevant experience (years)" id="relevant_experience" hint="Not more than the overall experience.">
+                <Field label="Relevant experience (years)" id="relevant_experience" required={needsRelevant} hint="Not more than the overall experience.">
                   <Input
                     id="relevant_experience"
                     type="number"
@@ -345,23 +351,23 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                     step="0.5"
                     value={form.relevant_experience}
                     onChange={(e) => update("relevant_experience", e.target.value)}
-                    required={!candidate || candidate.relevant_experience !== null}
+                    required={needsRelevant}
                   />
                 </Field>
               </div>
     
-              <Field label="Skills" id="skills" hint="Separate skills with commas.">
+              <Field label="Skills" id="skills" required hint="Separate skills with commas.">
                 <Input id="skills" placeholder="React, TypeScript, Node" value={form.skills} onChange={(e) => update("skills", e.target.value)} required />
               </Field>
     
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Current CTC (INR)" id="current_ctc_amount">
+                <Field label="Current CTC (INR)" id="current_ctc_amount" required>
                   <Input id="current_ctc_amount" type="number" min="0" value={form.current_ctc_amount} onChange={(e) => update("current_ctc_amount", e.target.value)} required />
                 </Field>
-                <Field label="Expected CTC (INR)" id="expected_ctc_amount">
+                <Field label="Expected CTC (INR)" id="expected_ctc_amount" required>
                   <Input id="expected_ctc_amount" type="number" min="0" value={form.expected_ctc_amount} onChange={(e) => update("expected_ctc_amount", e.target.value)} required />
                 </Field>
-                <Field label="Notice period (days)" id="notice_days">
+                <Field label="Notice period (days)" id="notice_days" required>
                   <Input id="notice_days" type="number" min="0" value={form.notice_days} onChange={(e) => update("notice_days", e.target.value)} required />
                 </Field>
                 <Field label="Availability" id="availability">
@@ -383,13 +389,13 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                   </Select>
                 </Field>
                 {form.source === "vendor" ? (
-                  <Field label="Vendor name" id="vendor_name">
+                  <Field label="Vendor name" id="vendor_name" required={needsVendorName}>
                     <Input
                       id="vendor_name"
                       maxLength={255}
                       value={form.vendor_name}
                       onChange={(e) => update("vendor_name", e.target.value)}
-                      required={candidate?.source !== "vendor" || candidate.vendor_name !== null}
+                      required={needsVendorName}
                     />
                   </Field>
                 ) : null}
@@ -413,7 +419,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Textarea id="recruiter_notes" value={form.recruiter_notes} onChange={(e) => update("recruiter_notes", e.target.value)} />
               </Field>
               {kinds.map((kind) => (
-                <Field key={kind} label={FILE_RULES[kind].label} id={`file-${kind}`} hint={fileHint(kind)}>
+                <Field key={kind} label={FILE_RULES[kind].label} id={`file-${kind}`} hint={fileHint(kind)} required={!candidate}>
                   <Input
                     id={`file-${kind}`}
                     type="file"
@@ -431,7 +437,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <div className="flex items-center gap-2">
                   <Checkbox id="masked" checked={masked} onCheckedChange={(checked) => setMasked(checked === true)} />
                   <Label htmlFor="masked" className="font-normal">
-                    The Aadhaar card is a masked one: only the last 4 digits show
+                    The Aadhaar card is a masked one: only the last 4 digits show <RequiredMark />
                   </Label>
                 </div>
               )}
@@ -458,19 +464,31 @@ function Field({
     label,
     id,
     hint,
+    required = false,
     children,
   }: {
     label: string;
     id: string;
     hint?: string;
+    required?: boolean; // shows the star; the input itself needs its own `required`
     children: ReactNode;
   }) {
     return (
       <div className="space-y-2">
-        <Label htmlFor={id}>{label}</Label>
+        <Label htmlFor={id}>
+          {label} {required ? <RequiredMark /> : null}
+        </Label>
         {children}
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       </div>
     );
   }
-  
+
+// The star at a mandatory field. Hidden from screen readers: they already announce the input as required.
+function RequiredMark() {
+  return (
+    <span className="text-destructive" aria-hidden="true">
+      *
+    </span>
+  );
+}
