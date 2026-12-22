@@ -137,6 +137,7 @@ export function CandidateDetailPage() {
               <CardContent>
                 <Field label="Status" value={labelFor(CANDIDATE_STATUSES, candidate.status)} />
                 <Field label="Source" value={labelFor(CANDIDATE_SOURCES, candidate.source)} />
+                {candidate.source === "vendor" ? <Field label="Vendor name" value={candidate.vendor_name} /> : null}
                 <Field label="Owner" value={candidate.owner} />
                 <Field label="Added on" value={candidate.created_on} />
               </CardContent>

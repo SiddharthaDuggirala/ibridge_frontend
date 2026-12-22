@@ -2,7 +2,8 @@ export const CANDIDATE_SOURCES = [
     { value: "job_board", label: "Job Board" },
     { value: "referral", label: "Referral" },
     { value: "vendor", label: "Vendor" },
-    { value: "inbound", label: "Inbound" },
+    // No longer offered; kept so that people saved with it still show "Inbound".
+    { value: "inbound", label: "Inbound", retired: true },
     { value: "database", label: "Database" },
   ];
   

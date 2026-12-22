@@ -16,6 +16,7 @@ export interface CreateCandidateRequest {
   expected_ctc_currency: string;
   notice_days: number;
   source: string;
+  vendor_name: string; // used only when source is "vendor"
   status: string;
   availability: string;
   recruiter_notes: string;
@@ -56,6 +57,7 @@ export interface Candidate {
   expected_ctc_currency: string | null;
   notice_days: number | null;
   source: string | null;
+  vendor_name: string | null; // null: not from a vendor, or added before this field existed
   status: string | null;
   owner: string | null;
   created_on: string;

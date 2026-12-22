@@ -48,6 +48,7 @@ const EMPTY_FORM = {
   notice_days: "",
   availability: "",
   source: "job_board",
+  vendor_name: "",
   status: "active",
   recruiter_notes: "",
   pan: "",
@@ -79,6 +80,7 @@ function toForm(candidate: Candidate): CandidateForm {
       notice_days: candidate.notice_days != null ? String(candidate.notice_days) : "",
       availability: candidate.availability ?? "",
       source: candidate.source ?? "job_board",
+      vendor_name: candidate.vendor_name ?? "",
       status: candidate.status ?? "active",
       recruiter_notes: candidate.recruiter_notes ?? "",
       pan: "",
@@ -372,7 +374,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {CANDIDATE_SOURCES.map((option) => (
+                      {CANDIDATE_SOURCES.filter((option) => !option.retired || option.value === form.source).map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -380,6 +382,17 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                     </SelectContent>
                   </Select>
                 </Field>
+                {form.source === "vendor" ? (
+                  <Field label="Vendor name" id="vendor_name">
+                    <Input
+                      id="vendor_name"
+                      maxLength={255}
+                      value={form.vendor_name}
+                      onChange={(e) => update("vendor_name", e.target.value)}
+                      required={candidate?.source !== "vendor" || candidate.vendor_name !== null}
+                    />
+                  </Field>
+                ) : null}
                 <Field label="Status" id="status">
                   <Select value={form.status} onValueChange={(value) => update("status", value)}>
                     <SelectTrigger id="status">
