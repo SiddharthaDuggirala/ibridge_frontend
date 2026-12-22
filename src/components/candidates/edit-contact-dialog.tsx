@@ -21,6 +21,7 @@ export function EditContactDialog({ candidate }: { candidate: Candidate }) {
     const [open, setOpen] = useState(false);
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
+    const [alternate_phone, setAlternatePhone] = useState("");
     const [save, { isLoading, error, reset }] = useEditCandidateContactMutation();
   
 function handleOpenChange(nextOpen: boolean) {
@@ -28,6 +29,7 @@ function handleOpenChange(nextOpen: boolean) {
     // Start from what is saved now, not from what was typed last time.
     setEmail(candidate.email);
     setPhone(candidate.phone);
+    setAlternatePhone(candidate.alternate_phone ?? "");
     reset(); // no old error message
     }
     setOpen(nextOpen);
@@ -36,7 +38,9 @@ function handleOpenChange(nextOpen: boolean) {
 async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      await save({ candidate_id: candidate.id, email: email.trim(), phone: phone.trim() }).unwrap();
+      await save({ candidate_id: candidate.id, email: email.trim(), phone: phone.trim(),
+        alternate_phone: alternate_phone.trim()
+       }).unwrap();
       setOpen(false); // the page and the lists refresh (tags)
     } catch {
       // Keep the dialog open; Django's message shows from `error`.
@@ -78,6 +82,17 @@ return (
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="contact-alternate-phone">Alternate phone</Label>
+            <Input
+              id="contact-alternate-phone"
+              type="tel"
+              maxLength={64}
+              value={alternate_phone}
+              onChange={(e) => setAlternatePhone(e.target.value)}
+              required={candidate.alternate_phone !== null}
             />
           </div>
 

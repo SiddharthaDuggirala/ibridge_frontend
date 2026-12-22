@@ -4,6 +4,7 @@ export interface CreateCandidateRequest {
   name: string;
   email: string;
   phone: string;
+  alternate_phone: string;
   location: string;
   primary_skill: string;
   experience_years: number;
@@ -44,6 +45,7 @@ export interface Candidate {
   name: string | null;
   email: string;
   phone: string;
+  alternate_phone: string | null;
   primary_skill: string;
   skills: string[] | string | null;
   experience_years: number | null;
@@ -79,6 +81,7 @@ export interface EditContactRequest {
   candidate_id: number;
   email: string;
   phone: string;
+  alternate_phone: string;
 }
 
 

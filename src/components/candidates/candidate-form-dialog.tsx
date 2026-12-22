@@ -36,6 +36,7 @@ const EMPTY_FORM = {
     name: "",
   email: "",
   phone: "",
+  alternate_phone: "",
   location: "",
   primary_skill: "",
   experience_years: "0",
@@ -63,6 +64,7 @@ function toForm(candidate: Candidate): CandidateForm {
       name: candidate.name ?? "",
       email: candidate.email,
       phone: candidate.phone,
+      alternate_phone: candidate.alternate_phone ?? "",
       location: candidate.location ?? "",
       primary_skill: candidate.primary_skill,
       experience_years: String(candidate.experience_years ?? 0),
@@ -293,6 +295,11 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 </Field>
                 <Field label="Phone" id="phone">
                   <Input id="phone" value={form.phone} onChange={(e) => update("phone", e.target.value)} required />
+                </Field>
+                <Field label="Alternate phone" id="alternate_phone">
+                  <Input id="alternate_phone" maxLength={64} value={form.alternate_phone} 
+                  onChange={(e) => update("alternate_phone", e.target.value)} 
+                  required={!candidate || candidate.alternate_phone !== null}/>
                 </Field>
                 <Field label="Location" id="location">
                   <Input id="location" value={form.location} onChange={(e) => update("location", e.target.value)} required />

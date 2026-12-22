@@ -106,6 +106,7 @@ export function CandidateDetailPage() {
                 <Field label="Email" value={candidate.email} />
                 <Field label="Phone" value={candidate.phone} />
                 <Field label="Location" value={candidate.location} />
+                <Field label="Alternate phone" value={candidate.alternate_phone} />
               </CardContent>
             </Card>
     
