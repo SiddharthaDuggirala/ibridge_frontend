@@ -282,7 +282,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               ) : null}
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name(as per Aadhaar)" id="name">
+                <Field label="Full name (as per Aadhaar)" id="name">
                   <Input id="name" value={form.name} onChange={(e) => update("name", e.target.value)} required />
                 </Field>
                 <Field label="Email" id="email">
