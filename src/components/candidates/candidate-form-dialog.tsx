@@ -39,8 +39,8 @@ const EMPTY_FORM = {
   alternate_phone: "",
   location: "",
   primary_skill: "",
-  experience_years: "0",
-  experience_months: "0",
+  overall_experience: "",
+  relevant_experience: "",
   skills: "",
   current_ctc_amount: "",
   expected_ctc_amount: "",
@@ -67,8 +67,8 @@ function toForm(candidate: Candidate): CandidateForm {
       alternate_phone: candidate.alternate_phone ?? "",
       location: candidate.location ?? "",
       primary_skill: candidate.primary_skill,
-      experience_years: String(candidate.experience_years ?? 0),
-      experience_months: String(candidate.experience_months ?? 0),
+      overall_experience: candidate.overall_experience != null ? String(candidate.overall_experience) : "",
+      relevant_experience: candidate.relevant_experience != null ? String(candidate.relevant_experience) : "",
       skills: toSkillList(candidate.skills).join(", "),
       current_ctc_amount: candidate.current_ctc_amount != null ? String(candidate.current_ctc_amount) : "",
       expected_ctc_amount: candidate.expected_ctc_amount != null ? String(candidate.expected_ctc_amount) : "",
@@ -176,8 +176,8 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
 
     const payload: Omit<CreateCandidateRequest, "pan" | "aadhaar"> = {
         ...details,
-        experience_years: Number(form.experience_years),
-        experience_months: Number(form.experience_months),
+        overall_experience: form.overall_experience === "" ? null : Number(form.overall_experience),
+        relevant_experience: form.relevant_experience === "" ? null : Number(form.relevant_experience),
         current_ctc_amount: Number(form.current_ctc_amount),
         expected_ctc_amount: Number(form.expected_ctc_amount),
         notice_days: Number(form.notice_days),
@@ -307,11 +307,29 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Field label="Primary skill" id="primary_skill">
                   <Input id="primary_skill" value={form.primary_skill} onChange={(e) => update("primary_skill", e.target.value)} required />
                 </Field>
-                <Field label="Experience (years)" id="experience_years">
-                  <Input id="experience_years" type="number" min="0" step="1" value={form.experience_years} onChange={(e) => update("experience_years", e.target.value)} required />
+                <Field label="Overall experience (years)" id="overall_experience" hint="In half years, e.g. 5 or 5.5.">
+                  <Input
+                    id="overall_experience"
+                    type="number"
+                    min="0"
+                    max="60"
+                    step="0.5"
+                    value={form.overall_experience}
+                    onChange={(e) => update("overall_experience", e.target.value)}
+                    required={!candidate || candidate.overall_experience !== null}
+                  />
                 </Field>
-                <Field label="Experience (months)" id="experience_months">
-                  <Input id="experience_months" type="number" min="0" max="11" step="1" value={form.experience_months} onChange={(e) => update("experience_months", e.target.value)} required />
+                <Field label="Relevant experience (years)" id="relevant_experience" hint="Not more than the overall experience.">
+                  <Input
+                    id="relevant_experience"
+                    type="number"
+                    min="0"
+                    max={form.overall_experience || "60"}
+                    step="0.5"
+                    value={form.relevant_experience}
+                    onChange={(e) => update("relevant_experience", e.target.value)}
+                    required={!candidate || candidate.relevant_experience !== null}
+                  />
                 </Field>
               </div>
     

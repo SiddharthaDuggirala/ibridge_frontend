@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { labelFor, money } from "@/utils/candidate-format";
+import { labelFor, money, years } from "@/utils/candidate-format";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { CANDIDATE_SOURCES, CANDIDATE_STATUSES } from "@/constants/candidates";
@@ -27,7 +27,6 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
 
 // showPropose: the table has a Propose column (only when this user may propose someone).
 export function CandidateRow({ candidate, showPropose }: { candidate: Candidate; showPropose: boolean }) {
-  const experience = `${candidate.experience_years ?? 0}y ${candidate.experience_months ?? 0}m`;
 
   return (
     <TableRow>
@@ -36,7 +35,7 @@ export function CandidateRow({ candidate, showPropose }: { candidate: Candidate;
           {candidate.name ?? "Unnamed"}
         </Link>
         <p className="text-xs text-muted-foreground">
-          {candidate.location ?? "—"} · {experience}
+          {candidate.location ?? "—"} · {years(candidate.overall_experience)}
         </p>
         <div className="mt-1">
           <CurrentStatusBadge status={candidate.current} />

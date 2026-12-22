@@ -18,3 +18,9 @@ export function hourlyRate(amount: number | undefined, currency: string | undefi
     const formatted = new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amount);
     return `${formatted}/hr`;
   }
+
+// 5.5 -> "5.5 yrs", 1 -> "1 yr"; nothing saved -> a dash.
+export function years(value: number | null): string {
+  if (value === null) return "—";
+  return `${value} ${value === 1 ? "yr" : "yrs"}`;
+}

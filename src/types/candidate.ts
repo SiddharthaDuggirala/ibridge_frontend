@@ -7,8 +7,8 @@ export interface CreateCandidateRequest {
   alternate_phone: string;
   location: string;
   primary_skill: string;
-  experience_years: number;
-  experience_months: number;
+  overall_experience: number | null; // years, e.g. 5.5
+  relevant_experience: number | null; // null: added before this field existed
   skills: string[] ;
   current_ctc_amount: number;  
   expected_ctc_amount: number;
@@ -48,8 +48,8 @@ export interface Candidate {
   alternate_phone: string | null;
   primary_skill: string;
   skills: string[] | string | null;
-  experience_years: number | null;
-  experience_months: number | null;
+  overall_experience: number | null; // years, in half steps; null: left empty (old candidates only)
+  relevant_experience: number | null;
   location: string | null;
   current_ctc_amount: string | null;
   current_ctc_currency: string | null;

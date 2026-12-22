@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CANDIDATE_SOURCES, CANDIDATE_STATUSES } from "@/constants/candidates";
 import { useGetCandidateQuery } from "@/store/candidates-api";
-import { labelFor, money } from "@/utils/candidate-format";
+import { labelFor, money, years } from "@/utils/candidate-format";
 import { toSkillList } from "@/utils/skills";
 import { ProposalProgress } from "@/components/candidates/proposal-progress";
 import { ProposalJourney } from "@/components/proposals/proposal-journey";
@@ -115,10 +115,8 @@ export function CandidateDetailPage() {
                 <CardTitle>Profile</CardTitle>
               </CardHeader>
               <CardContent>
-                <Field
-                  label="Experience"
-                  value={`${candidate.experience_years ?? 0}y ${candidate.experience_months ?? 0}m`}
-                />
+                <Field label="Overall experience" value={years(candidate.overall_experience)} />
+                <Field label="Relevant experience" value={years(candidate.relevant_experience)} />
                 <Field
                   label="Notice"
                   value={candidate.notice_days != null ? `${candidate.notice_days} days` : null}
