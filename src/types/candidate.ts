@@ -18,7 +18,6 @@ export interface CreateCandidateRequest {
   source: string;
   status: string;
   availability: string;
-  last_contacted_on: string | null;
   recruiter_notes: string;
   pan?: string;
   aadhaar?: string;
@@ -60,7 +59,6 @@ export interface Candidate {
   status: string | null;
   owner: string | null;
   created_on: string;
-  last_contacted_on: string | null;
   availability: string | null;
   cv_url: string | null;
   cv: { id: number; file_name: string } | null;

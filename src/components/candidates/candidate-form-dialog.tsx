@@ -1,7 +1,5 @@
 import { Pencil, Plus } from "lucide-react";
 import { useState, type SubmitEvent, type ReactNode } from "react";
-
-import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -27,7 +25,6 @@ import {useNavigate} from "react-router";
 import { useCreateCandidateMutation, useEditCandidateMutation, 
 useFindCandidateMutation, useTakeOverCandidateMutation } from "@/store/candidates-api";
 import type { Candidate, CreateCandidateRequest,ReturningPerson } from "@/types/candidate";
-import { toIsoDate } from "@/utils/dates";
 import { toSkillList } from "@/utils/skills";
 import { ReturningPersonPanel } from "@/components/candidates/returning-person-panel";
 import {CV_ACCEPT,cvFileProblem,useUploadCv} from "@/hooks/use-upload-cv";
@@ -51,7 +48,6 @@ const EMPTY_FORM = {
   source: "job_board",
   status: "active",
   recruiter_notes: "",
-  last_contacted_on: "",
   pan: "",
   aadhaar: "",
 }
@@ -79,7 +75,6 @@ function toForm(candidate: Candidate): CandidateForm {
       source: candidate.source ?? "job_board",
       status: candidate.status ?? "active",
       recruiter_notes: candidate.recruiter_notes ?? "",
-      last_contacted_on: toIsoDate(candidate.last_contacted_on),
       pan: "",
       aadhaar:"",
     };
@@ -185,7 +180,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
           .split(",")
           .map((skill) => skill.trim())
           .filter((skill) => skill !== ""),
-        last_contacted_on: form.last_contacted_on || null,
+        
       };
   
       try {
@@ -350,9 +345,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Field label="Availability" id="availability">
                   <Input id="availability" placeholder="e.g. Immediate, after 1 Dec" value={form.availability} onChange={(e) => update("availability", e.target.value)} />
                 </Field>
-                <Field label="Last contacted on" id="last_contacted_on">
-                  <DatePicker id="last_contacted_on" value={form.last_contacted_on} onChange={(value) => update("last_contacted_on", value)} />
-                </Field>
+                
                 <Field label="Source" id="source">
                   <Select value={form.source} onValueChange={(value) => update("source", value)}>
                     <SelectTrigger id="source">

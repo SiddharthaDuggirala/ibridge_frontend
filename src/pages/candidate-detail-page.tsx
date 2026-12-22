@@ -137,7 +137,6 @@ export function CandidateDetailPage() {
                 <Field label="Status" value={labelFor(CANDIDATE_STATUSES, candidate.status)} />
                 <Field label="Source" value={labelFor(CANDIDATE_SOURCES, candidate.source)} />
                 <Field label="Owner" value={candidate.owner} />
-                <Field label="Last contacted" value={candidate.last_contacted_on} />
                 <Field label="Added on" value={candidate.created_on} />
               </CardContent>
             </Card>
