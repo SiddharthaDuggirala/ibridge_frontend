@@ -25,8 +25,13 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
   blacklisted: "destructive",
 };
 
-// showPropose: the table has a Propose column (only when this user may propose someone).
-export function CandidateRow({ candidate, showPropose }: { candidate: Candidate; showPropose: boolean }) {
+interface CandidateRowProps {
+  candidate: Candidate;
+  showPropose: boolean; // the table has a Propose column (only when this user may propose someone)
+  showDetails: boolean; // the table has Source, Notice, CTC, Status and Owner
+}
+
+export function CandidateRow({ candidate, showPropose, showDetails }: CandidateRowProps) {
 
   return (
     <TableRow>
@@ -61,23 +66,25 @@ export function CandidateRow({ candidate, showPropose }: { candidate: Candidate;
           ))}
         </div>
       </TableCell>
-      <TableCell>{labelFor(CANDIDATE_SOURCES, candidate.source)}</TableCell>
-      <TableCell>{candidate.notice_days != null ? `${candidate.notice_days} days` : "—"}</TableCell>
-      <TableCell>
-        {money(candidate.current_ctc_amount)} / {money(candidate.expected_ctc_amount)}
-      </TableCell>
-      
-      <TableCell>
-      {candidate.status ? (
-          <Badge variant={STATUS_VARIANT[candidate.status] ?? "outline"}>
-            {labelFor(CANDIDATE_STATUSES, candidate.status)}
-          </Badge>
-        ) : (
-          <span className="text-muted-foreground">Not set</span>
-        )}
-      </TableCell>
-      
-      <TableCell>{candidate.owner ?? "—"}</TableCell>
+      {showDetails ? (
+        <>
+          <TableCell>{labelFor(CANDIDATE_SOURCES, candidate.source)}</TableCell>
+          <TableCell>{candidate.notice_days != null ? `${candidate.notice_days} days` : "—"}</TableCell>
+          <TableCell>
+            {money(candidate.current_ctc_amount)} / {money(candidate.expected_ctc_amount)}
+          </TableCell>
+          <TableCell>
+            {candidate.status ? (
+              <Badge variant={STATUS_VARIANT[candidate.status] ?? "outline"}>
+                {labelFor(CANDIDATE_STATUSES, candidate.status)}
+              </Badge>
+            ) : (
+              <span className="text-muted-foreground">Not set</span>
+            )}
+          </TableCell>
+          <TableCell>{candidate.owner ?? "—"}</TableCell>
+        </>
+      ) : null}
       <TableCell className={ICON_CELL}>
         <Button variant="ghost" size="icon" asChild>
           <Link to={`/candidates/${candidate.id}`} aria-label={`View ${candidate.name ?? "candidate"}`}>

@@ -64,7 +64,9 @@ export function CandidatesPage() {
   const canAdd = role === ROLES.RECRUITER || role === ROLES.SYSADMIN;
   // The Propose column only when Django lets this user propose someone (Leads, the sysadmin).
   const showPropose = candidates.some((c) => c.can_propose);
-  const columnCount = showPropose ? 13 : 12;
+  // Recruiters, Leads and BU Heads get the simple table; the MD, HR and the sysadmin also see the details.
+  const showDetails = role === ROLES.MD || role === ROLES.HR || role === ROLES.SYSADMIN;
+  const columnCount = 7 + (showDetails ? 5 : 0) + (showPropose ? 1 : 0);
 
   return (
     <>
@@ -110,17 +112,21 @@ export function CandidatesPage() {
       </div>
 
       <Card>
-        <Table className="min-w-[1100px]">
+        <Table className={showDetails ? "min-w-[1100px]" : "min-w-[800px]"}>
           <TableHeader>
             <TableRow>
               <TableHead className="px-4">Candidate</TableHead>
               <TableHead>Progress</TableHead>
               <TableHead>Skills</TableHead>
-              <TableHead>Source</TableHead>
-              <TableHead>Notice</TableHead>
-              <TableHead>Current / expected</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Owner</TableHead>
+              {showDetails ? (
+                <>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Notice</TableHead>
+                  <TableHead>Current / expected</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Owner</TableHead>
+                </>
+              ) : null}
               <TableHead className="w-12 px-1 text-center">View</TableHead>
               <TableHead className="w-12 px-1 text-center">CV</TableHead>
               {showPropose ? <TableHead className="px-1 text-center">Propose</TableHead> : null}
@@ -139,7 +145,7 @@ export function CandidatesPage() {
                 colSpan={columnCount}
               />
             ) : (
-              pages.pageRows.map((candidate) => <CandidateRow key={candidate.id} candidate={candidate} showPropose={showPropose} />)
+              pages.pageRows.map((candidate) => <CandidateRow key={candidate.id} candidate={candidate} showPropose={showPropose} showDetails={showDetails} />)
             )}
           </TableBody>
         </Table>
