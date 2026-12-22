@@ -14,6 +14,7 @@ export const CREATECANDIDATE = "api/recruitment/createcandidate/";
 export const GETCANDIDATES = "api/recruitment/getcandidates/";
 export const DELETECANDIDATES = "api/recruitment/deletecandidates/";
 export const EDITCANDIDATE = "api/recruitment/editcandidate/"
+export const EDITCANDIDATECONTACT = "api/recruitment/editcandidatecontact/";
 export const MOVEEXIT = "api/recruitment/moveexit/";
 export const UNBLOCKPROPOSALS = "api/recruitment/unblockproposals/";
 export const GETLIFECYCLE = "api/recruitment/getlifecycle/";

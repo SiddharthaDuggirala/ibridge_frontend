@@ -18,6 +18,7 @@ import { LifeCycleCard } from "@/components/candidates/life-cycle-card";
 import { ProposalBlockCard } from "@/components/candidates/proposal-block-card";
 import { IdentityCard } from "@/components/candidates/identity-card";
 import { CvCard } from "@/components/candidates/cv-card";
+import { EditContactDialog } from "@/components/candidates/edit-contact-dialog";
 
 
 export function CandidateDetailPage() {
@@ -97,8 +98,9 @@ export function CandidateDetailPage() {
           <LifeCycleCard candidateId={candidate.id} />
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <Card>
-              <CardHeader>
+            <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
                 <CardTitle>Contact</CardTitle>
+                {candidate.can_edit_contact ? <EditContactDialog candidate={candidate} /> : null}
               </CardHeader>
               <CardContent>
                 <Field label="Email" value={candidate.email} />

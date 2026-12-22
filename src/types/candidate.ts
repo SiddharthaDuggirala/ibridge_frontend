@@ -64,6 +64,7 @@ export interface Candidate {
   cv: { id: number; file_name: string } | null;
   recruiter_notes: string | null;
   can_edit:boolean;
+  can_edit_contact:boolean;
   can_delete:boolean;
   can_propose: boolean;
   // Why new proposals are blocked (a non-performance exit), or null. can_unblock: this user (sysadmin, MD) may lift it.
@@ -73,6 +74,13 @@ export interface Candidate {
   current: CurrentStatus;
   identity: CandidateIdentity;
 }
+
+export interface EditContactRequest {
+  candidate_id: number;
+  email: string;
+  phone: string;
+}
+
 
 export interface CandidateProposal {
   id:number,

@@ -1,7 +1,7 @@
 import { CREATECANDIDATE,GETCANDIDATES,DELETECANDIDATES,EDITCANDIDATE,UNBLOCKPROPOSALS,
-  SETCANDIDATEIDENTITY,FINDCANDIDATE,TAKEOVERCANDIDATE } from "@/constants";
+  SETCANDIDATEIDENTITY,FINDCANDIDATE,TAKEOVERCANDIDATE,EDITCANDIDATECONTACT } from "@/constants";
 import type { Candidate,CreateCandidateRequest,EditCandidateRequest,
-  SetIdentityRequest,FindCandidateRequest,FindCandidateResponse } from "@/types/candidate";
+  SetIdentityRequest,FindCandidateRequest,FindCandidateResponse,EditContactRequest } from "@/types/candidate";
 import { baseApi } from "./base-api";
 
 export const candidatesApi = baseApi.injectEndpoints({
@@ -21,6 +21,10 @@ export const candidatesApi = baseApi.injectEndpoints({
     }),
     editCandidate: build.mutation<Candidate, EditCandidateRequest>({
       query: (body) => ({ url: EDITCANDIDATE, method: "POST", body }),
+      invalidatesTags: ["Candidate"],
+    }),
+    editCandidateContact: build.mutation<Candidate, EditContactRequest>({
+      query: (body) => ({ url: EDITCANDIDATECONTACT, method: "POST", body }),
       invalidatesTags: ["Candidate"],
     }),
     deleteCandidate: build.mutation<Candidate, { candidate_id: number }>({
@@ -57,4 +61,6 @@ export const {
   useUnblockProposalsMutation,
   useSetCandidateIdentityMutation,
   useFindCandidateMutation,
-  useTakeOverCandidateMutation } = candidatesApi;
+  useTakeOverCandidateMutation,
+  useEditCandidateContactMutation,
+} = candidatesApi;
