@@ -1,8 +1,10 @@
-// One file kept for a candidate (Django's CandidateDocument). Only CVs for now.
+export type DocumentKind = "cv" | "aadhaar" | "pan";
+
+// One file kept for a candidate (Django's CandidateDocument).
 export interface CandidateDocument {
 
 id: number; 
-kind: string; // "CV"
+kind: DocumentKind;
 file_name: string;
 size: number; //"bytes"
 content_type:string;
@@ -17,10 +19,20 @@ uploaded_on: string;
 export interface CandidateDocuments {
     documents: CandidateDocument[];
     can_upload: boolean; // false while a proposal is running, or when this user may not edit the candidate
+    id_cards: IdCard[]; // always two: the Aadhaar and the PAN card
+    can_handle_id_cards: boolean; // this user may upload, replace and open them
+  }
+
+export interface IdCard {
+    kind: "aadhaar" | "pan";
+    label: string;
+    on_file: boolean;
+    document: CandidateDocument | null; // null: missing, or this user may not open it
   }
 
 export interface CvUploadUrlRequest {
     candidate_id: number;
+    kind: DocumentKind;
     file_name: string;
     size: number;
   }
@@ -35,8 +47,10 @@ export interface CvUploadUrl {
   
 export interface ConfirmCvRequest {
     candidate_id: number;
+    kind: DocumentKind;
     key: string;
     file_name: string;
+    masked?: boolean; // an Aadhaar only: the user confirmed that only the last 4 digits show
   }
 
   

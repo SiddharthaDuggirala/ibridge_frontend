@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeleteCvButton } from "@/components/candidates/delete-cv-button";
 import { Progress } from "@/components/ui/progress";
-import { useUploadCv } from "@/hooks/use-upload-cv";
+import { useUploadFile } from "@/hooks/use-upload-file";
 import { useOpenCv } from "@/hooks/use-open-cv";
 import { useGetCandidateDocumentsQuery } from "@/store/documents-api";
 import type { CandidateDocument } from "@/types/document";
@@ -14,7 +14,7 @@ import type { CandidateDocument } from "@/types/document";
 // Django decides who may upload (can_upload): not while a proposal is running.
 export function CvCard({ candidateId }: { candidateId: number }) {
     const { data, error, isLoading } = useGetCandidateDocumentsQuery({ candidate_id: candidateId });
-    const { uploadCv, progress, isUploading, error: uploadError } = useUploadCv();
+    const { uploadFile, progress, isUploading, error: uploadError } = useUploadFile();
     // The real file input is hidden; the Upload button clicks it.
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -22,7 +22,7 @@ export function CvCard({ candidateId }: { candidateId: number }) {
         const file = event.target.files?.[0];
         event.target.value = ""; // so choosing the same file again still counts as a change
         if (file) {
-          await uploadCv(candidateId, file); // the list refreshes by itself (the "Document" tag)
+          await uploadFile(candidateId, "cv", file); // the list refreshes by itself (the "Document" tag)
         }
       }
       const [current, ...earlier] = data?.documents ?? [];

@@ -27,7 +27,9 @@ useFindCandidateMutation, useTakeOverCandidateMutation } from "@/store/candidate
 import type { Candidate, CreateCandidateRequest,ReturningPerson } from "@/types/candidate";
 import { toSkillList } from "@/utils/skills";
 import { ReturningPersonPanel } from "@/components/candidates/returning-person-panel";
-import {CV_ACCEPT,cvFileProblem,useUploadCv} from "@/hooks/use-upload-cv";
+import { FILE_RULES, fileProblem, useUploadFile } from "@/hooks/use-upload-file";
+import type { DocumentKind } from "@/types/document";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const EMPTY_FORM = {
     name: "",
@@ -54,6 +56,10 @@ const EMPTY_FORM = {
 
 
 type CandidateForm = typeof EMPTY_FORM;
+
+// The files chosen in the form. They go up right after the save: a new candidate needs their id first.
+type ChosenFiles = Record<DocumentKind, File | null>;
+const NO_FILES: ChosenFiles = { cv: null, aadhaar: null, pan: null };
 
 function toForm(candidate: Candidate): CandidateForm {
     return {
@@ -93,19 +99,26 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   // Who the PAN/Aadhaar typed already belongs to (null: nobody, or not checked yet).
 
   const [match, setMatch] = useState<ReturningPerson | null>(null);
-  // The CV chosen in the form. It goes up right after the save: a new candidate needs their id first.
-  const [cvFile, setCvFile] = useState<File | null>(null);
-  const { uploadCv, progress, isUploading, error: cvError } = useUploadCv();
-  // The id of a candidate who was saved but whose CV failed: the dialog then says so instead of the form.
-  const [savedWithoutCv, setSavedWithoutCv] = useState<number | null>(null);
-  const cvProblem = cvFile ? cvFileProblem(cvFile) : null;
+  const [files, setFiles] = useState<ChosenFiles>(NO_FILES);
+  const [masked, setMasked] = useState(false);
+  const { uploadFile, progress, isUploading, error: uploadError } = useUploadFile();
+  // A candidate who was saved but with files that failed: the dialog then says so instead of the form.
+  const [incomplete, setIncomplete] = useState<{ id: number; failed: string[] } | null>(null);
+  // A new candidate needs all three files; an existing one gets a newer resume here, the cards on their page.
+  const kinds: DocumentKind[] = candidate ? ["cv"] : ["cv", "aadhaar", "pan"];
+  const problemWith = (kind: DocumentKind) => {
+    const file = files[kind];
+    return file ? fileProblem(kind, file) : null;
+  };
+  const hasFileProblem = kinds.some((kind) => problemWith(kind) !== null);
   const isLoading = createState.isLoading || editState.isLoading || isUploading;
-  // Under the CV field: what is there now, and what choosing a file does.
-  const cvHint = candidate?.cv
-    ? `Current CV: ${candidate.cv.file_name}. Choose a file only to replace it; the old one stays on the candidate page.`
-    : candidate
-      ? "Optional. PDF or Word, up to 5 MB."
-      : "Optional. PDF or Word, up to 5 MB. You can also add it later from the candidate page.";
+  // Under a file field: what is there now, and what choosing a file does.
+  function fileHint(kind: DocumentKind) {
+    if (candidate?.cv) {
+      return `Current resume: ${candidate.cv.file_name}. Choose a file only to replace it; the old one stays on the candidate page.`;
+    }
+    return `${candidate ? "Optional. " : ""}${FILE_RULES[kind].types}, up to 5 MB.`;
+  }
 
   const error = candidate
     ? editState.error
@@ -117,8 +130,9 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
       }
       if (nextOpen) {
         setMatch(null); // a fresh look every time the dialog opens
-        setCvFile(null);
-        setSavedWithoutCv(null);
+        setFiles(NO_FILES);
+        setMasked(false);
+        setIncomplete(null);
         findState.reset();
         takeOverState.reset();
       }
@@ -184,7 +198,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
       };
   
       try {
-        let candidateId: number; // the one just saved: the CV goes to them
+        let candidateId: number; // the one just saved: the files go to them
         if (candidate) {
           await editCandidate({ candidate_id: candidate.id, ...payload }).unwrap();
           candidateId = candidate.id;
@@ -193,8 +207,13 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
           setForm(EMPTY_FORM); // clear only after a create
           candidateId = created.id;
         }
-        if (cvFile && !(await uploadCv(candidateId, cvFile))) {
-          setSavedWithoutCv(candidateId); // stay open and say so; saving again would make a second candidate
+        const failed: string[] = [];
+        for (const kind of kinds) {
+          const file = files[kind];
+          if (file && !(await uploadFile(candidateId, kind, file))) failed.push(FILE_RULES[kind].label);
+        }
+        if (failed.length > 0) {
+          setIncomplete({ id: candidateId, failed }); // stay open and say so; saving again would make a second candidate
           return;
         }
         setOpen(false);
@@ -225,12 +244,13 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               </DialogDescription>
             </DialogHeader>
 
-            {savedWithoutCv !== null ? (
+            {incomplete ? (
               <div className="space-y-4">
                 <p className="text-sm">
-                {candidate ? "Your changes are saved" : "The candidate is saved"}, but the CV did not upload: <span className="text-destructive">{cvError}</span>
+                {candidate ? "Your changes are saved" : "The candidate is saved"}, but this did not upload:{" "}
+                <span className="text-destructive">{incomplete.failed.join(", ")}</span>. {uploadError}
                 </p>
-                <p className="text-sm text-muted-foreground">You can upload it from their page.</p>
+                <p className="text-sm text-muted-foreground">Please upload it from their page.</p>
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                     Close
@@ -239,7 +259,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                     type="button"
                     onClick={() => {
                       setOpen(false);
-                      navigate(`/candidates/${savedWithoutCv}`);
+                      navigate(`/candidates/${incomplete.id}`);
                     }}
                   >
                     Open candidate
@@ -379,10 +399,29 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
               <Field label="Recruiter notes" id="recruiter_notes">
                 <Textarea id="recruiter_notes" value={form.recruiter_notes} onChange={(e) => update("recruiter_notes", e.target.value)} />
               </Field>
-              <Field label="CV" id="cv" hint={cvHint}>
-                <Input id="cv" type="file" accept={CV_ACCEPT} onChange={(e) => setCvFile(e.target.files?.[0] ?? null)} />
-                {cvProblem ? <p className="text-sm text-destructive">{cvProblem}</p> : null}
-              </Field>
+              {kinds.map((kind) => (
+                <Field key={kind} label={FILE_RULES[kind].label} id={`file-${kind}`} hint={fileHint(kind)}>
+                  <Input
+                    id={`file-${kind}`}
+                    type="file"
+                    accept={FILE_RULES[kind].accept}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      setFiles((prev) => ({ ...prev, [kind]: file }));
+                    }}
+                    required={!candidate}
+                  />
+                  {problemWith(kind) ? <p className="text-sm text-destructive">{problemWith(kind)}</p> : null}
+                </Field>
+              ))}
+              {candidate ? null : (
+                <div className="flex items-center gap-2">
+                  <Checkbox id="masked" checked={masked} onCheckedChange={(checked) => setMasked(checked === true)} />
+                  <Label htmlFor="masked" className="font-normal">
+                    The Aadhaar card is a masked one: only the last 4 digits show
+                  </Label>
+                </div>
+              )}
     
               {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
     
@@ -390,8 +429,8 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isLoading || match !== null || cvProblem !== null}>
-                  {isUploading ? `Uploading CV… ${progress}%` : isLoading ? "Saving…" : candidate ? "Save changes" : "Save candidate"}
+                <Button type="submit" disabled={isLoading || match !== null || hasFileProblem || (!candidate && !masked)}>
+                  {isUploading ? `Uploading files… ${progress}%` : isLoading ? "Saving…" : candidate ? "Save changes" : "Save candidate"}
                 </Button>
               </DialogFooter>
             </form>

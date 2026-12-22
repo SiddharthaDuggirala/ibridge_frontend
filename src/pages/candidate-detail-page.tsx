@@ -18,6 +18,7 @@ import { LifeCycleCard } from "@/components/candidates/life-cycle-card";
 import { ProposalBlockCard } from "@/components/candidates/proposal-block-card";
 import { IdentityCard } from "@/components/candidates/identity-card";
 import { CvCard } from "@/components/candidates/cv-card";
+import { IdCardsCard } from "@/components/candidates/id-cards-card";
 import { EditContactDialog } from "@/components/candidates/edit-contact-dialog";
 
 
@@ -172,6 +173,7 @@ export function CandidateDetailPage() {
               </CardContent>
             </Card>
             <CvCard candidateId={candidate.id} />
+            <IdCardsCard candidateId={candidate.id} />
           </div>
           
         </>
