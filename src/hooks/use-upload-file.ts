@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useConfirmCvMutation, useCvUploadUrlMutation } from "@/store/documents-api";
-import type { DocumentKind } from "@/types/document";
+import type { DocumentKind,FileOwner } from "@/types/document";
 import { uploadToS3 } from "@/utils/upload-to-s3";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -11,6 +11,8 @@ export const FILE_RULES: Record<DocumentKind, { label: string; accept: string; t
   cv: { label: "Resume", accept: ".pdf,.doc,.docx", types: "PDF or Word" },
   aadhaar: { label: "Aadhaar card", accept: ".pdf,.jpg,.jpeg,.png", types: "PDF, JPG or PNG" },
   pan: { label: "PAN card", accept: ".pdf,.jpg,.jpeg,.png", types: "PDF, JPG or PNG" },
+  bgv_interim: { label: "interim BGV report", accept: ".pdf", types: "PDF" },
+  bgv_final: { label: "final BGV report", accept: ".pdf", types: "PDF" },
 };
 
 // null when the file is fine, otherwise the problem in words.
@@ -34,11 +36,13 @@ export function useUploadFile() {
 
   // true when the file is saved; false when it failed (the message is in `error`).
   // An Aadhaar may only be sent after the user ticked that it is masked: the screens make sure of that.
-  async function uploadFile(candidateId: number, kind: DocumentKind, file: File): Promise<boolean> {
+  async function uploadFile(ownerId: number, kind: DocumentKind, file: File): Promise<boolean> {
     setError(null);
-    setProgress(0);
+    setProgress(0); 
     try {
-      const about = { candidate_id: candidateId, kind, file_name: file.name };
+      const isReport = kind === "bgv_interim" || kind === "bgv_final";
+      const owner: FileOwner = isReport ? { proposal_id: ownerId } : { candidate_id: ownerId };
+      const about = { ...owner, kind, file_name: file.name };
       const upload = await askUploadUrl({ ...about, size: file.size }).unwrap();
       await uploadToS3(upload, file, setProgress);
       await confirmUpload({ ...about, key: upload.key, masked: kind === "aadhaar" ? true : undefined }).unwrap();

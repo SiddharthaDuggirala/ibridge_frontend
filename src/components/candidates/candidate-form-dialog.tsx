@@ -28,7 +28,7 @@ import type { Candidate, CreateCandidateRequest,ReturningPerson } from "@/types/
 import { toSkillList } from "@/utils/skills";
 import { ReturningPersonPanel } from "@/components/candidates/returning-person-panel";
 import { FILE_RULES, fileProblem, useUploadFile } from "@/hooks/use-upload-file";
-import type { DocumentKind } from "@/types/document";
+import type { CandidateFileKind } from "@/types/document";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const EMPTY_FORM = {
@@ -59,7 +59,7 @@ const EMPTY_FORM = {
 type CandidateForm = typeof EMPTY_FORM;
 
 // The files chosen in the form. They go up right after the save: a new candidate needs their id first.
-type ChosenFiles = Record<DocumentKind, File | null>;
+type ChosenFiles = Record<CandidateFileKind, File | null>;
 const NO_FILES: ChosenFiles = { cv: null, aadhaar: null, pan: null };
 
 function toForm(candidate: Candidate): CandidateForm {
@@ -107,8 +107,8 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   // A candidate who was saved but with files that failed: the dialog then says so instead of the form.
   const [incomplete, setIncomplete] = useState<{ id: number; failed: string[] } | null>(null);
   // A new candidate needs all three files; an existing one gets a newer resume here, the cards on their page.
-  const kinds: DocumentKind[] = candidate ? ["cv"] : ["cv", "aadhaar", "pan"];
-  const problemWith = (kind: DocumentKind) => {
+  const kinds: CandidateFileKind[] = candidate ? ["cv"] : ["cv", "aadhaar", "pan"];
+  const problemWith = (kind: CandidateFileKind) => {
     const file = files[kind];
     return file ? fileProblem(kind, file) : null;
   };
@@ -120,7 +120,7 @@ export function CandidateFormDialog({candidate}:{candidate?:Candidate}) {
   const hasFileProblem = kinds.some((kind) => problemWith(kind) !== null);
   const isLoading = createState.isLoading || editState.isLoading || isUploading;
   // Under a file field: what is there now, and what choosing a file does.
-  function fileHint(kind: DocumentKind) {
+  function fileHint(kind: CandidateFileKind) {
     if (candidate?.cv) {
       return `Current resume: ${candidate.cv.file_name}. Choose a file only to replace it; the old one stays on the candidate page.`;
     }

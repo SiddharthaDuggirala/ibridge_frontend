@@ -33,7 +33,7 @@ export const documentsApi = baseApi.injectEndpoints({
           }),
         deleteCv: build.mutation<void, { document_id: number }>({
             query: (body) => ({ url: DELETECV, method: "POST", body }),
-            invalidatesTags: ["Document","Candidate"], // the CV list refreshes
+            invalidatesTags: ["Document","Candidate","Proposal"], // the CV list refreshes
           }),
     }),
 });

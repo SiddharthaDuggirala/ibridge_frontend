@@ -1,4 +1,6 @@
-export type DocumentKind = "cv" | "aadhaar" | "pan";
+export type BgvReportKind = "bgv_interim" | "bgv_final";
+export type CandidateFileKind = "cv" | "aadhaar" | "pan";
+export type DocumentKind = CandidateFileKind | BgvReportKind;
 
 // One file kept for a candidate (Django's CandidateDocument).
 export interface CandidateDocument {
@@ -30,12 +32,23 @@ export interface IdCard {
     document: CandidateDocument | null; // null: missing, or this user may not open it
   }
 
-export interface CvUploadUrlRequest {
-    candidate_id: number;
+// One of the two background verification reports of a proposal.
+export interface BgvReport {
+  kind: BgvReportKind;
+  label: string;
+  on_file: boolean;
+  document: CandidateDocument | null; // null: missing, or this user may not open it
+  can_upload: boolean; // upload or replace
+}
+
+// Whose file it is: a BGV report belongs to a proposal, every other file to a candidate.
+export type FileOwner = { candidate_id: number } | { proposal_id: number };
+
+export type CvUploadUrlRequest = FileOwner & {
     kind: DocumentKind;
     file_name: string;
     size: number;
-  }
+  };
   
 // A presigned POST: send a form to upload_url with every field, then the file last.
 export interface CvUploadUrl {
@@ -45,12 +58,11 @@ export interface CvUploadUrl {
     max_bytes: number;
   }
   
-export interface ConfirmCvRequest {
-    candidate_id: number;
+  export type ConfirmCvRequest = FileOwner & {
     kind: DocumentKind;
     key: string;
     file_name: string;
     masked?: boolean; // an Aadhaar only: the user confirmed that only the last 4 digits show
-  }
+  };
 
   

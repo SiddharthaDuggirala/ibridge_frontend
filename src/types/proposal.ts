@@ -1,6 +1,8 @@
 import type { PersonRef } from "@/types/team";
 import type { IdentityField } from "@/types/candidate";
 import type { RehireInfo } from "@/types/lifecycle";
+import type { BgvReport } from "@/types/document";
+
 
 export interface Proposal {
     id: number;
@@ -39,6 +41,7 @@ export interface ProposalBgv {
   status: "initiated" | "success" | "failed" | null;
   initiated_on: string | null;
   completed_on: string | null;
+  reports: BgvReport[];
 }
 
   export interface CreateProposalRequest {
