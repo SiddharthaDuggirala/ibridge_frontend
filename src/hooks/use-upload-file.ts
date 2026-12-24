@@ -36,6 +36,7 @@ export function useUploadFile() {
 
   // true when the file is saved; false when it failed (the message is in `error`).
   // An Aadhaar may only be sent after the user ticked that it is masked: the screens make sure of that.
+  // ownerId: the proposal's id for a BGV report, the candidate's id for every other file.
   async function uploadFile(ownerId: number, kind: DocumentKind, file: File): Promise<boolean> {
     setError(null);
     setProgress(0); 

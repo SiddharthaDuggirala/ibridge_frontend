@@ -80,5 +80,5 @@ export function BgvReports({ proposalId, reports }: { proposalId: number; report
   function statusText({ kind, on_file, document }: BgvReport) {
     if (document) return `${document.uploaded_by} · ${document.uploaded_on}`;
     if (on_file) return "On file";
-    return kind === "bgv_final" ? "Not uploaded · needed for BGV success" : "Not uploaded · optional";
+    return kind === "bgv_final" ? "Not uploaded" : "Not uploaded · optional";
   }

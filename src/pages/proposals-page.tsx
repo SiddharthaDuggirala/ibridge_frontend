@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { ROLES } from "@/constants/roles";
 import { getRole } from "@/store/token";
 import { RehireBadge } from "@/components/candidates/rehire-badge";
+import { BgvReportsDialog } from "@/components/proposals/bgv-reports-dialog";
 
 
 
@@ -161,6 +162,7 @@ export function ProposalPage() {
                             <TableCell className="text-right whitespace-nowrap">
                             <div className="flex items-center gap-2">
                                 {proposal.can_edit ? <EditRateDialog proposal={proposal} /> : null}
+                                <BgvReportsDialog proposal={proposal} />
                                 {proposal.allowed_actions.map((action) => (
                                   <ProposalActionDialog key={action} proposal={proposal} action={action} />
                                 ))}

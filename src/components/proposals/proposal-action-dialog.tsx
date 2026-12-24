@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMoveProposalMutation } from "@/store/proposals-api";
 import type { Proposal } from "@/types/proposal";
 import {Link} from "react-router";
+import { finalReportMissing } from "@/utils/bgv";
 
 interface ActionConfig {
   label: string;
@@ -63,6 +64,8 @@ export function ProposalActionDialog({ proposal, action }: { proposal: Proposal;
       </Button>
     );
   }
+  // No BGV success without the final report: BgvReportsDialog shows "Upload BGV reports" instead.
+  if (action === "lead_bgv_success" && finalReportMissing(proposal)) return null;
   const needsBgv = config.fields === "bgv";
   const needsJoining = config.fields === "joining";
 
